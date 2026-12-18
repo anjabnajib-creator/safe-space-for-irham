@@ -636,35 +636,63 @@
       }
     });
 
-    let audioCtx = null;
+        let audioCtx = null;
     let isPlaying = false;
-    let gainNode = null;
+    let timerId = null;
     const soundBtn = document.getElementById("soundBtn");
+
+    function playNote(freq, time, duration) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, time);
+
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.exponentialRampToValueAtTime(0.035, time + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + duration + 0.05);
+    }
+
+    function startAmbient() {
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88], // Cmaj7
+        [220.00, 261.63, 329.63, 392.00], // Am7
+        [174.61, 220.00, 261.63, 329.63], // Fmaj7
+        [196.00, 246.94, 293.66, 392.00]  // G6
+      ];
+      let step = 0;
+
+      const tick = () => {
+        if (!isPlaying) return;
+        const now = audioCtx.currentTime;
+        const chord = chords[step % chords.length];
+        chord.forEach((f, i) => playNote(f, now + i * 0.55, 3.2));
+        step++;
+        timerId = setTimeout(tick, 4200);
+      };
+      tick();
+    }
 
     soundBtn.addEventListener("click", () => {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        gainNode = audioCtx.createGain();
-        gainNode.gain.value = 0.03;
-        gainNode.connect(audioCtx.destination);
-        const freqs = [174.61, 220.0, 261.63];
-        freqs.forEach(f => {
-          const osc = audioCtx.createOscillator();
-          osc.type = "sine";
-          osc.frequency.value = f;
-          osc.connect(gainNode);
-          osc.start();
-        });
         isPlaying = true;
         soundBtn.classList.add("active");
+        startAmbient();
       } else if (isPlaying) {
-        audioCtx.suspend();
         isPlaying = false;
+        clearTimeout(timerId);
+        audioCtx.suspend();
         soundBtn.classList.remove("active");
       } else {
         audioCtx.resume();
         isPlaying = true;
         soundBtn.classList.add("active");
+        startAmbient();
       }
     });
   </script>
