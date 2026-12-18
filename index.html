@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safe Space Irham</title>
+
+  <!-- Google Fonts: Lora & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-top: #151B28;
+      --bg-mid: #1C2333;
+      --bg-bottom: #232B3E;
+      --card-bg: rgba(37, 46, 66, 0.84);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f5efe6;
+      --text-muted: #b8c0cc;
+      --text-subtle: #8d97a8;
+      --accent-primary: #D97A6C;
+      --accent-primary-hover: #e2897c;
+      --accent-secondary: #7CA1BD;
+      --input-bg: rgba(21, 27, 40, 0.58);
+      --input-border: rgba(255, 255, 255, 0.1);
+      --shadow-soft: 0 24px 60px rgba(8, 10, 16, 0.45);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --transition-smooth: 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Sky Background: Stars & Soft Drifting Clouds */
+    .sky-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .stars-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .cloud {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 161, 189, 0.08) 0%, rgba(124, 161, 189, 0) 70%);
+      filter: blur(28px);
+      animation: drift linear infinite;
+    }
+
+    .cloud-1 {
+      width: 520px;
+      height: 180px;
+      top: 12%;
+      left: -20%;
+      animation-duration: 75s;
+    }
+
+    .cloud-2 {
+      width: 640px;
+      height: 220px;
+      top: 38%;
+      left: -30%;
+      background: radial-gradient(circle, rgba(217, 122, 108, 0.055) 0%, rgba(217, 122, 108, 0) 70%);
+      animation-duration: 95s;
+      animation-delay: -25s;
+    }
+
+    .cloud-3 {
+      width: 460px;
+      height: 150px;
+      bottom: 18%;
+      left: -15%;
+      animation-duration: 85s;
+      animation-delay: -45s;
+    }
+
+    @keyframes drift {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(150vw); }
+    }
+
+    /* Mini Top Header: Jakarta --- Bandung + Sound Toggle */
+    .top-bar {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 20px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .route-indicator {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 420px;
+    }
+
+    .city-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .city-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-secondary);
+      box-shadow: 0 0 10px rgba(124, 161, 189, 0.75);
+    }
+
+    .city-dot.bdg {
+      background: var(--accent-primary);
+      box-shadow: 0 0 10px rgba(217, 122, 108, 0.75);
+    }
+
+    .route-track {
+      position: relative;
+      flex: 1;
+      height: 1px;
+      border-bottom: 1px dashed rgba(245, 239, 230, 0.22);
+    }
+
+    .travel-light {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f5efe6;
+      box-shadow: 0 0 10px 2px rgba(245, 239, 230, 0.55), 0 0 18px 4px rgba(217, 122, 108, 0.25);
+      transform: translate(-50%, -50%);
+      animation: travel 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes travel {
+      0% { left: 2%; opacity: 0.45; }
+      50% { opacity: 1; }
+      100% { left: 98%; opacity: 0.45; }
+    }
+
+    /* Ambient Toggle Button */
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(37, 44, 59, 0.6);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.74rem;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .audio-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .audio-btn.active {
+      color: var(--text-main);
+      border-color: rgba(124, 161, 189, 0.45);
+      background: rgba(124, 161, 189, 0.14);
+    }
+
+    .audio-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+
+    .audio-bars span {
+      display: block;
+      width: 2px;
+      height: 3px;
+      background: currentColor;
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+
+    .audio-btn.active .audio-bars span:nth-child(1) { animation: barPulse 1.3s ease-in-out infinite; }
+    .audio-btn.active .audio-bars span:nth-child(2) { animation: barPulse 1.0s ease-in-out 0.2s infinite; }
+    .audio-btn.active .audio-bars span:nth-child(3) { animation: barPulse 1.4s ease-in-out 0.4s infinite; }
+
+    @keyframes barPulse {
+      0%, 100% { height: 3px; }
+      50% { height: 11px; }
+    }
+
+    /* Main Centered Stage */
+    .stage {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 24px 20px 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Thin Progress Bar */
+    .progress-wrap {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-secondary), var(--accent-primary));
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 0 3px 3px 0;
+    }
+
+    .card-body {
+      padding: 36px 32px 30px;
+      transition: opacity var(--transition-smooth), transform var(--transition-smooth);
+    }
+
+    .card-body.fade-out {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .card-body.fade-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Step Tag */
+    .step-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      font-size: 0.76rem;
+      color: var(--text-subtle);
+      letter-spacing: 0.04em;
+    }
+
+    .draft-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .draft-indicator.visible {
+      opacity: 1;
+    }
+
+    .draft-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent-secondary);
+    }
+
+    /* Typography */
+    .title {
+      font-family: 'Lora', Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(1.85rem, 5vw, 2.35rem);
+      line-height: 1.25;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .title em {
+      font-style: italic;
+      color: #f0dfd5;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--accent-secondary);
+      margin-bottom: 22px;
+      font-weight: 400;
+    }
+
+    .intro-copy {
+      font-size: 0.95rem;
+      line-height: 1.78;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+    }
+
+    .question-text {
+      font-family: 'Lora', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(1.28rem, 3.6vw, 1.56rem);
+      line-height: 1.5;
+      color: var(--text-main);
+      margin-bottom: 24px;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    /* Range Slider (Q1) */
+    .slider-panel {
+      padding: 20px 18px 18px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .slider-value {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1;
+    }
+
+    .slider-value span {
+      font-size: 0.95rem;
+      color: var(--text-subtle);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .slider-mood {
+      font-size: 0.88rem;
+      color: var(--accent-primary);
+      font-weight: 500;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      border: 3px solid var(--text-main);
+      box-shadow: 0 2px 12px rgba(217, 122, 108, 0.45);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      border: 3px solid var(--text-main);
+      box-shadow: 0 2px 12px rgba(217, 122, 108, 0.45);
+      cursor: pointer;
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+    }
+
+    /* Pill Options (Q2) */
+    .pills-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .pill-btn {
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: rgba(124, 161, 189, 0.4);
+      color: var(--text-main);
+      background: rgba(124, 161, 189, 0.08);
+    }
+
+    .pill-btn.selected {
+      background: rgba(217, 122, 108, 0.16);
+      border-color: var(--accent-primary);
+      color: var(--text-main);
+      box-shadow: 0 0 0 1px rgba(217, 122, 108, 0.25);
+    }
+
+    /* Textarea */
+    .answer-input {
+      width: 100%;
+      min-height: 138px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .answer-input::placeholder {
+      color: rgba(184, 192, 204, 0.42);
+    }
+
+    .answer-input:focus {
+      border-color: rgba(124, 161, 189, 0.55);
+      box-shadow: 0 0 0 3px rgba(124, 161, 189, 0.12);
+    }
+
+    /* Buttons & Navigation */
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+
+    .actions-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #fffaf5;
+      box-shadow: 0 8px 22px rgba(217, 122, 108, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(217, 122, 108, 0.36);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 11px 18px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .btn-text {
+      background: transparent;
+      color: var(--text-subtle);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+
+    .btn-text:hover {
+      color: var(--text-muted);
+    }
+
+    /* Closing Summary Box */
+    .closing-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(217, 122, 108, 0.14);
+      border: 1px solid rgba(217, 122, 108, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      color: var(--accent-primary);
+    }
+
+    .status-note {
+      font-size: 0.86rem;
+      color: var(--accent-secondary);
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    .summary-toggle-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .summary-box {
+      display: none;
+      margin-top: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: rgba(21, 25, 36, 0.65);
+      border: 1px solid var(--input-border);
+    }
+
+    .summary-box.open {
+      display: block;
+    }
+
+    .summary-item {
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .summary-item:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .summary-q {
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+      margin-bottom: 5px;
+      line-height: 1.45;
+    }
+
+    .summary-a {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .summary-a.skipped {
+      color: var(--text-subtle);
+      font-style: italic;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(37, 44, 59, 0.96);
+      border: 1px solid rgba(124, 161, 189, 0.4);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer Silhouette (Jakarta Monas - Bandung Hills & Gedung Sate) */
+    .skyline-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1;
+      pointer-events: none;
+      line-height: 0;
+    }
+
+    .skyline-footer svg {
+      width: 100%;
+      height: clamp(68px, 12vw, 118px);
+      display: block;
+    }
+
+    /* Scrollbar Styling */
+    .summary-box::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .summary-box::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 560px) {
+      .top-bar {
+        padding: 16px 16px 6px;
+      }
+
+      .city-label span.text {
+        font-size: 0.65rem;
+      }
+
+      .audio-btn span.label {
+        display: none;
+      }
+
+      .audio-btn {
+        padding: 8px 10px;
+      }
+
+      .stage {
+        padding: 16px 14px 100px;
+      }
+
+      .card-body {
+        padding: 28px 22px 24px;
+      }
+
+      .pills-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+
+      .actions-right {
+        margin-left: 0;
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .btn-primary {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Night Sky Layer -->
+  <div class="sky-layer" aria-hidden="true">
+    <canvas id="starsCanvas" class="stars-canvas"></canvas>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+  </div>
+
+  <!-- Mini Header: Jakarta --- Bandung -->
+  <header class="top-bar">
+    <div class="route-indicator" aria-label="Jakarta ke Bandung">
+      <div class="city-label">
+        <span class="city-dot"></span>
+        <span class="text">Jakarta</span>
+      </div>
+      <div class="route-track">
+        <span class="travel-light"></span>
+      </div>
+      <div class="city-label">
+        <span class="text">Bandung</span>
+        <span class="city-dot bdg"></span>
+      </div>
+    </div>
+
+    <button id="audioToggle" class="audio-btn" type="button" aria-label="Nyalakan suara malam lembut">
+      <span class="audio-bars" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <span class="label" id="audioLabel">Suara malam</span>
+    </button>
+  </header>
+
+  <!-- Main Interactive Card Stage -->
+  <main class="stage">
+    <section class="card" aria-live="polite">
+      <div class="progress-wrap">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <div id="cardBody" class="card-body fade-in">
+        <!-- Rendered dynamically by JavaScript -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Skyline Silhouette Footer -->
+  <div class="skyline-footer" aria-hidden="true">
+    <svg viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <!-- Distant gentle rolling hills (Bandung side & connecting horizon) -->
+      <path d="M0,160 L0,136 Q260,128 520,138 Q820,148 1040,108 Q1210,76 1350,96 Q1405,104 1440,94 L1440,160 Z" fill="#131722" fill-opacity="0.65" />
+      <!-- Foreground soft silhouette -->
+      <path d="M0,160 L0,142 L68,142 L68,118 L86,118 L86,142 L112,142 L112,102 L134,102 L134,142 L152,142 L152,130 L166,130 L170,118 L175,62 L177,42 L180,34 L183,42 L185,62 L190,118 L194,130 L208,130 L208,142 L226,142 L226,114 L252,114 L252,142 L288,142 L288,126 L310,126 L310,142 Q640,148 980,136 Q1060,126 1138,128 L1138,118 L1164,118 L1164,104 L1188,104 L1188,92 L1196,92 L1196,74 L1200,66 L1204,74 L1204,92 L1212,92 L1212,104 L1236,104 L1236,118 L1262,118 L1262,128 Q1350,118 1440,124 L1440,160 Z" fill="#0d1018" fill-opacity="0.88" />
+    </svg>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite">Tersalin</div>
+
+  <script>
+    /**
+     * =========================================================
+     * KONFIGURASI NOMOR WHATSAPP
+     * ---------------------------------------------------------
+     * Ganti angka di bawah dengan nomor WhatsApp lo sendiri.
+     * Awali dengan 62, tanpa tanda +, tanpa spasi, tanpa strip.
+     * Contoh: "6281234567890"
+     * =========================================================
+     */
+    const WHATSAPP_NUMBER = "6281268104866"; // Ganti dengan nomor WA lo (awali 62, tanpa + atau spasi)
+
+    const STORAGE_KEY = "safe_space_irham_draft_v1";
+
+    const QUESTIONS = [
+      {
+        id: "social_battery",
+        type: "range",
+        question: "Baterai sosial lo hari ini lagi di angka berapa?",
+        min: 1,
+        max: 10,
+        defaultValue: 5
+      },
+      {
+        id: "vibe_today",
+        type: "pills",
+        question: "Lagi pengen ngobrolin hal ringan atau diam ditemenin aja?",
+        options: [
+          "Ngobrol ringan",
+          "Diam ditemenin",
+          "Cerita agak panjang",
+          "Belum tahu"
+        ]
+      },
+      {
+        id: "smile_memory",
+        type: "textarea",
+        question: "Dari semua hal kecil yang kita lewatin kemarin, bagian mana yang paling bikin lo tiba-tiba senyum sendiri kalau keinget?",
+        placeholder: "Tulis santai aja apa yang paling kepikiran..."
+      },
+      {
+        id: "safe_ritual",
+        type: "textarea",
+        question: "Kalau lo lagi capek banget sama kerjaan atau hari yang berat, biasanya hal paling sederhana apa yang bikin lo ngerasa 'oke, gue aman sekarang'?",
+        placeholder: "Misalnya makan sesuatu, diam sendiri, denger musik..."
+      },
+      {
+        id: "opening_up",
+        type: "textarea",
+        question: "Lo kan jarang cerita hal personal ke orang. Hal apa sih yang biasanya bikin lo ngerasa cukup aman buat akhirnya kebuka sama seseorang?",
+        placeholder: "Nggak ada jawaban salah di sini..."
+      },
+      {
+        id: "unspoken_thoughts",
+        type: "textarea",
+        question: "Ada nggak hal yang sebenernya sering lo pikirin akhir-akhir ini, tapi belum sempet atau bingung mau diceritain ke siapa?",
+        placeholder: "Kalau lagi pengen ditaruh di sini, silakan..."
+      },
+      {
+        id: "care_language",
+        type: "textarea",
+        question: "Bentuk perhatian kayak apa yang paling kerasa 'nyampe' buat lo, dan bentuk kayak apa yang justru malah bikin lo ngerasa tertekan?",
+        placeholder: "Biar gue juga bisa makin ngerti cara yang paling nyaman buat lo..."
+      },
+      {
+        id: "ldr_rhythm",
+        type: "textarea",
+        question: "Sekarang pas kita udah balik ke kota masing-masing, ritme komunikasi kayak gimana yang paling bikin lo nyaman tanpa ngerasa terbebani?",
+        placeholder: "Senyamannya lo aja..."
+      },
+      {
+        id: "calm_life",
+        type: "textarea",
+        question: "Kalau suatu hari nanti jaraknya nggak perlu sejauh Jakarta–Bandung lagi, gambaran hidup tenang versi lo itu kayak gimana sih?",
+        placeholder: "Bayangin hal-hal sederhananya aja..."
+      },
+      {
+        id: "question_for_me",
+        type: "textarea",
+        question: "Ada nggak pertanyaan atau hal yang pengen banget lo tanyain ke gue, tapi selama ini masih ditahan?",
+        placeholder: "Apa pun itu, gue bakal baca dengan tenang."
+      }
+    ];
+
+    // State
+    // step: -1 = Opening Screen, 0..9 = Questions, 10 = Closing Screen
+    let currentStep = -1;
+    let answers = loadDraft();
+    let isSubmitting = false;
+
+    const cardBody = document.getElementById("cardBody");
+    const progressFill = document.getElementById("progressFill");
+    const toastEl = document.getElementById("toast");
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { social_battery: 5 };
+        const parsed = JSON.parse(raw);
+        return typeof parsed === "object" && parsed !== null ? parsed : { social_battery: 5 };
+      } catch (e) {
+        return { social_battery: 5 };
+      }
+    }
+
+    function saveDraft(showIndicator = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+        if (showIndicator) {
+          const el = document.getElementById("draftIndicator");
+          if (el) {
+            el.classList.add("visible");
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors silently
+      }
+    }
+
+    function getBatteryLabel(val) {
+      const n = Number(val);
+      if (n <= 3) return "Lagi butuh sendiri banget";
+      if (n <= 6) return "Lumayan tenang";
+      if (n <= 8) return "Cukup aman buat ngobrol";
+      return "Penuh & semangat";
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 2400);
+    }
+
+    function updateProgress() {
+      if (currentStep < 0) {
+        progressFill.style.width = "0%";
+      } else if (currentStep >= QUESTIONS.length) {
+        progressFill.style.width = "100%";
+      } else {
+        const pct = ((currentStep + 1) / QUESTIONS.length) * 100;
+        progressFill.style.width = `${pct}%`;
+      }
+    }
+
+    function transitionRender(renderFn) {
+      cardBody.classList.remove("fade-in");
+      cardBody.classList.add("fade-out");
+      setTimeout(() => {
+        renderFn();
+        updateProgress();
+        cardBody.classList.remove("fade-out");
+        cardBody.classList.add("fade-in");
+      }, 240);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderOpening() {
+      cardBody.innerHTML = `
+        <div class="step-meta">
+          <span>Catatan pribadi</span>
+        </div>
+        <h1 class="title">Safe Space <em>Irham</em></h1>
+        <p class="subtitle">Isi pas lagi luang aja. Nggak ada jawaban benar atau salah.</p>
+        <p class="intro-copy">
+          Halaman kecil ini cuma buat tempat singgah pas lagi capek atau pengen nuangin pikiran.
+          Nggak wajib dijawab semua sekarang—lo boleh lewatin pertanyaan mana pun yang lagi belum pengen dijawab.
+        </p>
+        <div class="actions">
+          <button id="startBtn" class="btn btn-primary" type="button">
+            Mulai pelan-pelan
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      `;
+      document.getElementById("startBtn").addEventListener("click", () => {
+        currentStep = 0;
+        transitionRender(renderQuestion);
+      });
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentStep];
+      const isLast = currentStep === QUESTIONS.length - 1;
+      const savedVal = answers[q.id] !== undefined ? answers[q.id] : "";
+
+      let inputHtml = "";
+
+      if (q.type === "range") {
+        const val = savedVal !== "" ? Number(savedVal) : q.defaultValue;
+        inputHtml = `
+          <div class="slider-panel">
+            <div class="slider-header">
+              <div class="slider-value"><span id="batteryNum">${val}</span><span>/10</span></div>
+              <div id="batteryMood" class="slider-mood">${getBatteryLabel(val)}</div>
+            </div>
+            <input id="batteryRange" type="range" min="${q.min}" max="${q.max}" step="1" value="${val}" aria-label="${escapeHtml(q.question)}" />
+            <div class="slider-scale">
+              <span>1</span>
+              <span>5</span>
+              <span>10</span>
+            </div>
+          </div>
+        `;
+      } else if (q.type === "pills") {
+        inputHtml = `
+          <div class="pills-grid" role="group" aria-label="Pilihan suasana">
+            ${q.options.map(opt => {
+              const selected = savedVal === opt ? "selected" : "";
+              return `<button type="button" class="pill-btn ${selected}" data-value="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`;
+            }).join("")}
+          </div>
+        `;
+      } else {
+        inputHtml = `
+          <textarea
+            id="answerTextarea"
+            class="answer-input"
+            placeholder="${escapeHtml(q.placeholder)}"
+            aria-label="${escapeHtml(q.question)}"
+          >${escapeHtml(savedVal)}</textarea>
+          <p class="hint-text">Tekan Ctrl+Enter (atau tombol di bawah) kalau udah selesai nulis.</p>
+        `;
+      }
+
+      cardBody.innerHTML = `
+        <div class="step-meta">
+          <span>Pertanyaan ${currentStep + 1} dari ${QUESTIONS.length}</span>
+          <span id="draftIndicator" class="draft-indicator">
+            <span class="draft-dot"></span> tersimpan
+          </span>
+        </div>
+        <h2 class="question-text">${escapeHtml(q.question)}</h2>
+        ${inputHtml}
+        <div class="actions">
+          <button id="backBtn" class="btn btn-ghost" type="button">Sebelumnya</button>
+          <div class="actions-right">
+            <button id="skipBtn" class="btn btn-text" type="button">Lewati dulu</button>
+            <button id="nextBtn" class="btn btn-primary" type="button">
+              ${isLast ? "Titip di sini" : "Lanjut"}
+            </button>
+          </div>
+        </div>
+      `;
+
+      // Bind inputs
+      if (q.type === "range") {
+        const range = document.getElementById("batteryRange");
+        const num = document.getElementById("batteryNum");
+        const mood = document.getElementById("batteryMood");
+        range.addEventListener("input", () => {
+          answers[q.id] = Number(range.value);
+          num.textContent = range.value;
+          mood.textContent = getBatteryLabel(range.value);
+          saveDraft(true);
+        });
+      } else if (q.type === "pills") {
+        const pills = cardBody.querySelectorAll(".pill-btn");
+        pills.forEach(btn => {
+          btn.addEventListener("click", () => {
+            pills.forEach(p => p.classList.remove("selected"));
+            btn.classList.add("selected");
+            answers[q.id] = btn.dataset.value;
+            saveDraft(true);
+          });
+        });
+      } else {
+        const textarea = document.getElementById("answerTextarea");
+        textarea.focus();
+        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+        textarea.addEventListener("input", () => {
+          answers[q.id] = textarea.value;
+          saveDraft(true);
+        });
+        textarea.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+            e.preventDefault();
+            handleNext();
+          }
+        });
+      }
+
+      document.getElementById("backBtn").addEventListener("click", () => {
+        if (currentStep === 0) {
+          currentStep = -1;
+          transitionRender(renderOpening);
+        } else {
+          currentStep -= 1;
+          transitionRender(renderQuestion);
+        }
+      });
+
+      document.getElementById("skipBtn").addEventListener("click", () => {
+        if (q.type !== "range") {
+          answers[q.id] = "";
+          saveDraft(false);
+        }
+        handleNext(true);
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", () => handleNext(false));
+    }
+
+    async function handleNext(isSkipped) {
+      if (isSubmitting) return;
+      const isLast = currentStep === QUESTIONS.length - 1;
+      if (!isLast) {
+        currentStep += 1;
+        transitionRender(renderQuestion);
+        return;
+      }
+
+      // Final submission
+      if (FORMSPREE_ENDPOINT && FORMSPREE_ENDPOINT.trim() !== "") {
+        isSubmitting = true;
+        const nextBtn = document.getElementById("nextBtn");
+        if (nextBtn) nextBtn.textContent = "Menitipkan...";
+        try {
+          const payload = {
+            _subject: "Jawaban Baru — Safe Space Irham",
+            waktu_kirim: new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })
+          };
+          QUESTIONS.forEach((q, idx) => {
+    function buildWhatsAppUrl() {
+      const cleanNumber = String(WHATSAPP_NUMBER || "").replace(/\D/g, "");
+      const message = buildFormattedText();
+      return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
+    }
+
+    function openWhatsApp() {
+      const url = buildWhatsAppUrl();
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    async function handleNext(isSkipped) {
+      if (isSubmitting) return;
+      const isLast = currentStep === QUESTIONS.length - 1;
+      if (!isLast) {
+        currentStep += 1;
+        transitionRender(renderQuestion);
+        return;
+      }
+
+      // Langsung buka WhatsApp dengan pesan yang sudah dirapikan
+      openWhatsApp();
+      currentStep = QUESTIONS.length;
+      transitionRender(() => renderClosing("whatsapp"));
+    }
+
+    function buildFormattedText() {
+      const lines = ["Hai, ini dari Safe Space Irham 🌙", ""];
+      QUESTIONS.forEach((q, i) => {
+        const val = answers[q.id];
+        if (val !== undefined && String(val).trim() !== "") {
+          const display = q.id === "social_battery"
+            ? `${val}/10 — ${getBatteryLabel(val)}`
+            : String(val).trim();
+          lines.push(`${i + 1}. ${q.question}`);
+          lines.push(`Jawaban: ${display}`);
+          lines.push("");
+        }
+      });
+      if (lines.length === 2) {
+        lines.push("Belum ada jawaban yang diisi, lagi pengen mampir dan diam dulu aja.");
+      }
+      return lines.join("\n").trim();
+    }
+
+    function renderClosing(mode) {
+      const statusMsg = "Kalau halaman WhatsApp belum terbuka otomatis, klik tombol di bawah ya.";
+
+      const summaryItemsHtml = QUESTIONS.map((q, idx) => {
+        const val = answers[q.id];
+        const hasVal = val !== undefined && String(val).trim() !== "";
+        const display = hasVal
+          ? (q.id === "social_battery" ? `${val}/10 — ${getBatteryLabel(val)}` : String(val).trim())
+          : "Dilewati dulu";
+        return `
+          <div class="summary-item">
+            <div class="summary-q">${idx + 1}. ${escapeHtml(q.question)}</div>
+            <div class="summary-a ${hasVal ? "" : "skipped"}">${escapeHtml(display)}</div>
+          </div>
+        `;
+      }).join("");
+
+      cardBody.innerHTML = `
+        <div class="closing-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </div>
+        <h2 class="title" style="font-size: clamp(1.45rem, 4vw, 1.85rem);">
+          Makasih udah nyempetin waktu dan jujur di sini. Istirahat yang cukup ya.
+        </h2>
+        <p class="status-note">${statusMsg}</p>
+
+        <div class="summary-toggle-area">
+          <button id="resendWaBtn" class="btn btn-primary" type="button">
+            Kirim ulang ke WhatsApp
+          </button>
+          <button id="copyAllBtn" class="btn btn-ghost" type="button">
+            Salin jawaban
+          </button>
+          <button id="toggleSummaryBtn" class="btn btn-text" type="button">
+            Lihat rangkuman
+          </button>
+        </div>
+
+        <div id="summaryBox" class="summary-box">
+          ${summaryItemsHtml}
+        </div>
+
+        <div class="actions" style="margin-top: 22px;">
+          <button id="editBtn" class="btn btn-text" type="button">← Ubah jawaban</button>
+        </div>
+      `;
+
+      document.getElementById("resendWaBtn").addEventListener("click", () => {
+        openWhatsApp();
+      });
+
+      const summaryBox = document.getElementById("summaryBox");
+      const toggleBtn = document.getElementById("toggleSummaryBtn");
+      toggleBtn.addEventListener("click", () => {
+        const isOpen = summaryBox.classList.toggle("open");
+        toggleBtn.textContent = isOpen ? "Sembunyikan rangkuman" : "Lihat rangkuman";
+      });
+
+      document.getElementById("copyAllBtn").addEventListener("click", async () => {
+        const text = buildFormattedText();
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("Tersalin");
+        } catch (e) {
+          showToast("Gagal menyalin, coba buka rangkuman");
+        }
+      });
+
+      document.getElementById("editBtn").addEventListener("click", () => {
+        currentStep = 0;
+        transitionRender(renderQuestion);
+      });
+    }
+
+    /* =========================================================
+       Twinkling Night Stars Canvas
+       ========================================================= */
+    function initStars() {
+      const canvas = document.getElementById("starsCanvas");
+      const ctx = canvas.getContext("2d");
+      let stars = [];
+      let w = 0;
+      let h = 0;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const count = Math.min(85, Math.floor((w * h) / 14000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * (h * 0.78),
+          r: Math.random() * 1.35 + 0.35,
+          baseAlpha: Math.random() * 0.45 + 0.15,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.008 + 0.003
+        }));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const s of stars) {
+          s.phase += s.speed;
+          const alpha = s.baseAlpha + Math.sin(s.phase) * 0.18;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 239, 230, ${Math.max(0.05, alpha)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+      draw();
+    }
+
+    /* =========================================================
+       Gentle Web Audio API Night Breeze Drone (Muted by default)
+       ========================================================= */
+    let audioCtx = null;
+    let masterGain = null;
+    let isAudioPlaying = false;
+
+    function setupAmbientAudio() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0;
+      masterGain.connect(audioCtx.destination);
+
+      // Soft warm filtered pink-ish noise (night breeze)
+      const bufferSize = audioCtx.sampleRate * 3;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        output[i] = (b0 + b1 + b2 + white * 0.012) * 0.18;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      noise.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 340;
+      filter.Q.value = 0.7;
+
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.value = 0.25;
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(masterGain);
+      noise.start();
+
+      // Very soft distant warm chord pad
+      [146.83, 220.0, 261.63].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        const g = audioCtx.createGain();
+        g.gain.value = i === 0 ? 0.03 : 0.018;
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start();
+      });
+    }
+
+    const audioBtn = document.getElementById("audioToggle");
+    const audioLabel = document.getElementById("audioLabel");
+
+    audioBtn.addEventListener("click", async () => {
+      try {
+        if (!audioCtx) {
+          setupAmbientAudio();
+        }
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+
+        isAudioPlaying = !isAudioPlaying;
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+        masterGain.gain.linearRampToValueAtTime(isAudioPlaying ? 0.45 : 0, now + 1.2);
+
+        audioBtn.classList.toggle("active", isAudioPlaying);
+        audioLabel.textContent = isAudioPlaying ? "Suara nyala" : "Suara malam";
+      } catch (e) {
+        // Fallback gracefully if audio API is blocked
+      }
+    });
+
+    // Init
+    window.addEventListener("DOMContentLoaded", () => {
+      initStars();
+      renderOpening();
+      updateProgress();
+    });
+  </script>
+</body>
+</html>
